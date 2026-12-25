@@ -44,7 +44,7 @@ When a merge, rebase, cherry-pick or revert stops on conflicts, a banner tells y
 
 ### Also included
 
-- **Commit details:** the full message, author and changed files. Click a file to see its diff, or open all changes in one editor.
+- **Commit details:** the full message, author and a tree of the changed files. Click a file to see its diff, or open all changes in one editor. File icons come from [vscode-icons](https://marketplace.visualstudio.com/items?itemName=vscode-icons-team.vscode-icons) when it is installed, otherwise from the icon theme you use in VS Code.
 - **Pull without checkout:** update another branch while you stay on yours, when a fast-forward is possible.
 - **Your existing sign-in:** fetch, pull and push go through VS Code's built-in Git extension, so there is nothing new to configure.
 

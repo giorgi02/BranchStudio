@@ -193,7 +193,7 @@ window.addEventListener('message', (event: MessageEvent<ToWebview>) => {
       history.setHistory(m);
       break;
     case 'details':
-      if (m.details.hash === history.selected || !details.element.hidden) details.show(m.details);
+      if (m.details.hash === history.selected || !details.element.hidden) details.show(m.details, m.icons);
       break;
     case 'busy':
       busy = !!m.label;

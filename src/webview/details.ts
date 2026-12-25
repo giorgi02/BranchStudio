@@ -1,16 +1,14 @@
 import { formatDate } from '../shared/date';
-import type { CommitDetails, FileChange } from '../shared/protocol';
+import { MAX_FILES } from '../shared/fileTree';
+import type { CommitDetails, FileIcons } from '../shared/protocol';
 import { act, app, savePrefs, send } from './app';
-import { draggable, h, icon, iconButton, link } from './dom';
-
-const MAX_FILES = 1000;
-const STATUS: Record<FileChange['status'], string> = {
-  A: 'Added', M: 'Modified', D: 'Deleted', R: 'Renamed', C: 'Copied', T: 'Type changed', U: 'Unmerged'
-};
+import { draggable, h, iconButton, link } from './dom';
+import { FileTree } from './fileTree';
 
 /** The commit details under the history. */
 export class Details {
   readonly element = h('section', { className: 'details', hidden: true, ariaLabel: 'Commit details' });
+  private readonly tree = new FileTree();
   onClose: () => void = () => {};
   /** Shows another commit in the history. */
   onReveal: (hash: string) => void = () => {};
@@ -23,7 +21,7 @@ export class Details {
     this.element.hidden = true;
   }
 
-  show(d: CommitDetails): void {
+  show(d: CommitDetails, icons?: FileIcons): void {
     this.applyHeight();
     const handle = h('div', { className: 'details-handle' });
     draggable(handle, () => {
@@ -36,12 +34,13 @@ export class Details {
 
     const person = (label: string, name: string, email: string, date: number) => h('div', { className: 'details-person' },
       h('span', { className: 'muted' }, label), ` ${name} <${email}>, ${formatDate(date, app.dateFormat)}`);
+    this.tree.show(d, icons);
     const files = h('div', { className: 'details-files' },
       h('div', { className: 'details-files-header' },
         `Changes (${d.files.length})`,
         d.files.length > 1 && link('Open All', 'Open all changes in one editor', () => send({ type: 'openAll', hash: d.hash }))
       ),
-      ...d.files.slice(0, MAX_FILES).map((file, index) => this.renderFile(d, file, index)),
+      this.tree.element,
       d.files.length > MAX_FILES && h('div', { className: 'empty' }, `Only the first ${MAX_FILES} files are listed.`)
     );
 
@@ -68,16 +67,5 @@ export class Details {
       files
     );
     this.element.hidden = false;
-  }
-
-  private renderFile(d: CommitDetails, file: FileChange, index: number): HTMLElement {
-    const slash = file.path.lastIndexOf('/') + 1;
-    const title = `${STATUS[file.status]}: ${file.oldPath ? `${file.oldPath} → ` : ''}${file.path}`;
-    return h('button', { className: 'file-row', title, onclick: () => send({ type: 'openFile', hash: d.hash, index }) },
-      icon('file'),
-      h('span', { className: `file-name${file.status === 'D' ? ' deleted' : ''}` }, file.path.slice(slash)),
-      h('span', { className: 'file-folder muted' }, file.path.slice(0, Math.max(0, slash - 1))),
-      h('span', { className: `file-status status-${file.status}` }, file.status)
-    );
   }
 }

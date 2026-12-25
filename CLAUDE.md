@@ -46,6 +46,10 @@ Repository change events → `scheduleRefresh` (debounced; only marks `stale` wh
 
 `src/actions.ts` implements every toolbar and context menu operation, including confirmations. Wrap mutations in `busyWhile` (one at a time, progress, error reporting, refresh) and commands that can stop on conflicts in `mayConflict`. Adding an operation touches `ActionName` in `protocol.ts`, the menu (`branchMenu` in `tree.ts`, shared with the history badges, or `commitMenu` in `history.ts`) and the dispatch in `Actions.run`, which is split by whether the action needs a branch or a commit hash.
 
+### File icons
+
+`src/fileIcons.ts` picks the icon theme (vscode-icons when installed, otherwise `workbench.iconTheme`) and sends the icons with the `details` message as `data:` URIs, because changing `localResourceRoots` for another theme reloads the page. The matching rules are in `src/iconTheme.ts`, which, like `git.ts`, must not import `vscode`. Without a theme the page falls back to codicons.
+
 ## Webview constraints
 
 - `src/webview/tsconfig.json` has DOM but no Node or VS Code types. `src/shared/` is compiled by both configs, so it can use neither DOM nor Node.

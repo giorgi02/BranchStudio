@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { Actions } from './actions';
+import { FileIconProvider } from './fileIcons';
 import { Git, GitError } from './git';
 import type { ApiRepository, GitApi, GitExtension } from './gitApi';
 import type { Action, CommitDetails, Prefs, Snapshot, ToHost, ToWebview, View } from './shared/protocol';
@@ -44,12 +45,14 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
 
   private readonly disposables: vscode.Disposable[] = [];
   private readonly actions: Actions;
+  private readonly fileIcons: FileIconProvider;
   private api?: GitApi;
   private sidebar?: Page;
   private tab?: Page & { panel: vscode.WebviewPanel };
   private repo?: Repo;
   private wantedRoot?: string;
   private details?: CommitDetails;
+  private detailsSeq = 0;
   private historySeq = 0;
   private loadingMore = false;
   private refreshing?: Promise<void>;
@@ -64,6 +67,7 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
       showHead: () => this.showHead(),
       showTab: () => this.openTab(true)
     });
+    this.fileIcons = new FileIconProvider(line => output.appendLine(line));
     this.disposables.push(
       // The Git extension is slow to notice changes made while the window is in the background.
       vscode.window.onDidChangeWindowState(e => {
@@ -71,7 +75,10 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
       }),
       vscode.workspace.onDidChangeConfiguration(e => {
         if (e.affectsConfiguration('branchStudio')) this.postInit(this.tab);
+        if (e.affectsConfiguration('workbench.iconTheme') || e.affectsConfiguration('files.associations')) this.updateFileIcons();
       }),
+      vscode.window.onDidChangeActiveColorTheme(() => this.updateFileIcons()),
+      vscode.extensions.onDidChange(() => this.updateFileIcons()),
       vscode.workspace.registerTextDocumentContentProvider(EMPTY_SCHEME, { provideTextDocumentContent: () => '' })
     );
   }
@@ -247,11 +254,11 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
         return repo && this.loadMore(repo);
       case 'details': {
         if (!repo) return;
+        const seq = ++this.detailsSeq;
         const details = await repo.git.details(m.hash);
-        if (repo !== this.repo) return;
+        if (repo !== this.repo || seq !== this.detailsSeq) return;
         this.details = details;
-        this.post({ type: 'details', details }, this.tab);
-        return;
+        return this.postDetails();
       }
       case 'openFile':
         if (repo && this.details?.hash === m.hash) await this.openFile(repo, this.details, m.index);
@@ -262,6 +269,18 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
       case 'action':
         return this.runAction(m.action);
     }
+  }
+
+  private async postDetails(): Promise<void> {
+    const { details } = this;
+    if (!details) return;
+    const icons = await this.fileIcons.resolve(details.files);
+    if (details === this.details) this.post({ type: 'details', details, icons }, this.tab);
+  }
+
+  private updateFileIcons(): void {
+    this.fileIcons.reset();
+    void this.postDetails();
   }
 
   private async runAction(action: Action): Promise<void> {
@@ -286,6 +305,7 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
     this.repo?.subscription.dispose();
     this.repo = undefined;
     this.details = undefined;
+    this.detailsSeq++;
     this.historySeq++;
     if (next) {
       const root = next.rootUri.fsPath;
@@ -465,7 +485,7 @@ export class Studio implements vscode.WebviewViewProvider, vscode.WebviewPanelSe
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; font-src ${webview.cspSource}; script-src 'nonce-${nonce}'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; font-src ${webview.cspSource} data:; img-src data:; script-src 'nonce-${nonce}'">
   <link rel="stylesheet" href="${uri('style.css')}">
   <title>Branch Studio</title>
 </head>

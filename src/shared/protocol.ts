@@ -83,6 +83,25 @@ export interface CommitDetails extends Commit {
   files: FileChange[];
 }
 
+/** One icon of a file icon theme: an image, a mask filled with the text colour, or a character of a font. */
+export interface FileIcon {
+  image?: string;
+  mask?: string;
+  text?: string;
+  font?: string;
+  color?: string;
+  size?: string;
+}
+
+/** Icons for the files of a commit. Numbers are positions in `icons`, -1 when the theme has none. */
+export interface FileIcons {
+  icons: FileIcon[];
+  fonts: { id: string; src: string; weight?: string; style?: string }[];
+  /** In the order of the files. */
+  files: number[];
+  folders: [path: string, closed: number, open: number][];
+}
+
 /** UI preferences, owned by the pages and stored by the host. */
 export interface Prefs {
   detailsHeight?: number;
@@ -143,7 +162,8 @@ export type ToWebview =
       incoming?: Commit[];
       outgoing?: string[];
     }
-  | { type: 'details'; details: CommitDetails }
+  /** `icons` is missing when there is no file icon theme to use. */
+  | { type: 'details'; details: CommitDetails; icons?: FileIcons }
   | { type: 'busy'; label?: string }
   | { type: 'loading'; loading: boolean }
   | { type: 'notice'; kind: 'info' | 'warning' | 'error'; text: string };
