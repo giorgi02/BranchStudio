@@ -1,0 +1,10 @@
+**
+!package.json
+!README.md
+!media/icon.png
+!media/*.svg
+!dist/extension.js
+!dist/sidebar.js
+!dist/history.js
+!dist/style.css
+!dist/codicon.ttf

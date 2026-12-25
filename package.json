@@ -1,0 +1,135 @@
+{
+  "name": "branch-studio",
+  "displayName": "Branch Studio",
+  "description": "Visual Studio style Manage Branches window: branch tree, commit graph, incoming/outgoing commits and branch operations in one tab.",
+  "version": "0.3.0",
+  "publisher": "local",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Visualization"
+  ],
+  "keywords": [
+    "git",
+    "branch",
+    "graph",
+    "history",
+    "visual studio"
+  ],
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:branchStudio"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Branch Studio runs Git in the workspace folder."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "branchStudio.open",
+        "title": "Manage Branches",
+        "category": "Branch Studio",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "branchStudio.newBranch",
+        "title": "New Branch...",
+        "category": "Branch Studio",
+        "icon": "$(add)"
+      },
+      {
+        "command": "branchStudio.fetch",
+        "title": "Fetch",
+        "category": "Branch Studio",
+        "icon": "$(repo-fetch)"
+      },
+      {
+        "command": "branchStudio.refresh",
+        "title": "Refresh",
+        "category": "Branch Studio",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "branchStudio",
+          "title": "Branch Studio",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "branchStudio": [
+        {
+          "type": "webview",
+          "id": "branchStudio.branches",
+          "name": "Branches",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "menus": {
+      "scm/title": [
+        {
+          "command": "branchStudio.open",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "branchStudio.newBranch",
+          "group": "navigation@1",
+          "when": "view == branchStudio.branches"
+        },
+        {
+          "command": "branchStudio.fetch",
+          "group": "navigation@2",
+          "when": "view == branchStudio.branches"
+        },
+        {
+          "command": "branchStudio.refresh",
+          "group": "navigation@3",
+          "when": "view == branchStudio.branches"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Branch Studio",
+      "properties": {
+        "branchStudio.dateFormat": {
+          "type": "string",
+          "default": "dd/MM/yyyy h:mm:ss tt",
+          "markdownDescription": "Date format of the history list. Tokens: `yyyy`, `MM`, `dd`, `HH` (24h), `h`/`hh` (12h), `mm`, `ss`, `tt` (AM/PM)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . && tsc -p src/webview",
+    "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.js\"",
+    "package": "npm run typecheck && node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.90.0",
+    "@vscode/codicons": "^0.0.46-24",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
