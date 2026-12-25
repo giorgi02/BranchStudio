@@ -117,7 +117,7 @@ export class BranchTree {
     element.title = describe(branch, isHead);
     element.append(
       icon('blank', 'twistie'),
-      icon('git-branch', branch.kind === 'local' ? 'local-icon' : 'remote-icon'),
+      icon('git-branch', branch.kind === 'remote' ? 'remote-icon' : branch.upstream ? 'local-icon' : 'local-icon local-only'),
       h('span', { className: 'tree-label' }, label)
     );
     if (branch.gone) element.append(h('span', { className: 'muted' }, '(upstream gone)'));

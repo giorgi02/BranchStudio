@@ -96,6 +96,7 @@ body.sidebar-page { background: var(--vscode-sideBar-background); color: var(--v
 .folder-icon { color: var(--vscode-symbolIcon-folderForeground, inherit); }
 .repo-icon { color: var(--c1); }
 .local-icon { color: var(--c3); }
+.local-icon.local-only { color: var(--muted); }
 .remote-icon { color: var(--c0); }
 .tree:focus .selected :is(.local-icon, .remote-icon) { color: inherit; }
 .counts { display: inline-flex; align-items: center; margin-left: 8px; }
