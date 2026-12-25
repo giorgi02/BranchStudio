@@ -4,7 +4,7 @@
 
 See every branch, follow the commit graph, and merge, rebase or cherry-pick with a right-click. Branches live in the side bar, history opens in an editor tab, and you rarely need to remember a Git command.
 
-![Branch Studio: the branch tree on the left, the commit graph and commit details on the right](media/screenshots/overview.png)
+![Branch Studio in use: opening the history of another branch, reading a commit, showing all branches, cherry-picking a commit, and aborting a merge that stopped on a conflict](media/demo.gif)
 
 ## Why Branch Studio
 
@@ -19,28 +19,16 @@ See every branch, follow the commit graph, and merge, rebase or cherry-pick with
 
 Show one branch, `Ctrl`+click to compare several, or turn on all branches at once. Labels mark local branches, remote branches and tags, and you can filter the history by message, author or commit ID.
 
-![Commit graph with all branches](media/screenshots/graph.png)
-
 ### Every operation is a right-click away
 
-<table>
-  <tr>
-    <th>On a branch</th>
-    <th>On a commit</th>
-  </tr>
-  <tr>
-    <td valign="top"><img src="media/screenshots/branch-menu.png" width="236" alt="Branch menu: checkout, new branch, merge, rebase, fetch, pull, push, rename, delete"></td>
-    <td valign="top"><img src="media/screenshots/commit-menu.png" width="620" alt="Commit menu: new branch, checkout, cherry-pick, revert, reset"></td>
-  </tr>
-</table>
+- **On a branch:** checkout, new branch, merge, rebase, fetch, pull, push, rename and delete.
+- **On a commit:** new branch, checkout, cherry-pick, revert and reset.
 
 Merging, rebasing, deleting, force pushing and hard resets ask for confirmation first. If local changes block a checkout, Branch Studio offers to stash them or bring them along.
 
 ### Conflicts without the guesswork
 
 When a merge, rebase, cherry-pick or revert stops on conflicts, a banner tells you what happened and takes you to the files. Continue, skip or abort from the same place.
-
-![Banner shown when a merge stops on a conflict](media/screenshots/conflict.png)
 
 ### Also included
 
